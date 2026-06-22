@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Lighting Campus — Painel</title>
+<style>
+  :root {
+    --bg: #0F1410;
+    --panel: #161D18;
+    --panel-border: #263228;
+    --ink: #E7EDE6;
+    --ink-dim: #8FA092;
+    --accent: #7CC68A;
+    --accent-dim: #3A5A41;
+    --warn: #E0A23B;
+    --off: #3C4640;
+    --danger: #D9684F;
+    --mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+    --sans: "Inter", "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 28px 40px 18px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .topbar  {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .topbar h1 {
+    margin: 4px 0 0;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .conn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-dim);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--off);
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  .dot.on {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124, 198, 138, 0.18);
+  }
+
+  main {
+    padding: 32px 40px 60px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  .grid-status {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 0 0 10px;
+  }
+
+  .card .value {
+    font-size: 36px;
+    font-weight: 600;
+    font-family: var(--mono);
+    line-height: 1;
+  }
+
+  .card .sub {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink-dim);
+  }
+
+  .card.led-on {
+    border-color: var(--accent-dim);
+    background: linear-gradient(160deg, rgba(124,198,138,0.10), var(--panel) 60%);
+  }
+
+  .card.presenca-on {
+    border-color: #4a5a82;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+
+  .badge.on { background: rgba(124,198,138,0.16); color: var(--accent); }
+  .badge.off { background: rgba(255,255,255,0.05); color: var(--ink-dim); }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 24px 26px;
+    margin-bottom: 20px;
+  }
+
+  .panel h2 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .panel .desc {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--ink-dim);
+  }
+
+  .economia-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+
+  .economia-item .num {
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .economia-item .label {
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-top: 4px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 8px 10px;
+    color: var(--ink-dim);
+    font-weight: 500;
+    border-bottom: 1px solid var(--panel-border);
+    text-transform: uppercase;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+  }
+
+  tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--ink-dim);
+  }
+
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  tbody td.evento-led_ligou { color: var(--accent); }
+  tbody td.evento-led_apagou { color: var(--ink-dim); }
+
+  .table-wrap {
+    max-height: 320px;
+    overflow-y: auto;
+    border-radius: 6px;
+  }
+
+  .empty-state {
+    padding: 30px;
+    text-align: center;
+    color: var(--ink-dim);
+    font-size: 13px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--ink-dim);
+    font-size: 11px;
+    font-family: var(--mono);
+  }
+
+  @media (max-width: 760px) {
+    .grid-status { grid-template-columns: 1fr; }
+    .economia-grid { grid-template-columns: repeat(2, 1fr); }
+    main, .topbar { padding-left: 18px; padding-right: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Smart Lighting Campus</h1>
+  </div>
+  <div class="conn">
+    <span class="dot" id="dot-conexao"></span>
+    <span id="texto-conexao">conectando...</span>
+  </div>
+</div>
+
+<main>
+
+  <section class="grid-status">
+    <div class="card presenca-card">
+      <p class="eyebrow">Presença (PIR)</p>
+      <div class="value" id="valor-presenca">—</div>
+      <div class="sub"><span class="badge off" id="badge-presenca">aguardando</span></div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Luminosidade (LDR)</p>
+      <div class="value" id="valor-luz">—</div>
+      <div class="sub" id="sub-luz">aguardando leitura</div>
+    </div>
+
+    <div class="card led-card">
+      <p class="eyebrow">Iluminação (LED)</p>
+      <div class="value" id="valor-led">—</div>
+      <div class="sub"><span class="badge off" id="badge-led">apagado</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Estimativa de economia de energia</h2>
+    <p class="desc">Comparação entre o consumo real (LED acende só quando necessário) e o cenário anterior (luz sempre ligada durante o período monitorado).</p>
+    <div class="economia-grid">
+      <div class="economia-item">
+        <div class="num" id="eco-tempo-ligado">—</div>
+        <div class="label">Tempo de LED ligado</div>
+      </div>
+      <div class="economia-item">
+        <div class="num" id="eco-kwh-real">—</div>
+        <div class="label">Energia consumida (kWh)</div>
+      </div>
+      <div class="economia-item">
+        <div class="num" id="eco-percentual">—</div>
+        <div class="label">Economia estimada</div>
+      </div>
+      <div class="economia-item">
+        <div class="num" id="eco-reais">—</div>
+        <div class="label">Economia em R$</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Histórico de acionamentos</h2>
+    <p class="desc">Últimos eventos registrados (mudanças de estado do LED).</p>
+    <div class="table-wrap" id="tabela-wrap">
+      <div class="empty-state">Nenhum evento registrado ainda.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>atualizado automaticamente a cada 2s · projeto G2 — equipe iluminação de ambientes</footer>
+
+<script>
+async function atualizarStatus() {
+  try {
+    const res = await fetch('/api/status');
+    const dados = await res.json();
+
+    const dot = document.getElementById('dot-conexao');
+    const texto = document.getElementById('texto-conexao');
+    if (dados.conectado) {
+      dot.classList.add('on');
+      texto.textContent = 'arduino conectado';
+    } else {
+      dot.classList.remove('on');
+      texto.textContent = 'arduino desconectado';
+    }
+
+    document.getElementById('valor-presenca').textContent = dados.presenca === 1 ? 'SIM' : 'NÃO';
+    const badgePresenca = document.getElementById('badge-presenca');
+    if (dados.presenca === 1) {
+      badgePresenca.textContent = 'pessoa detectada';
+      badgePresenca.className = 'badge on';
+    } else {
+      badgePresenca.textContent = 'sem presença';
+      badgePresenca.className = 'badge off';
+    }
+
+    document.getElementById('valor-luz').textContent = dados.luminosidade;
+    const subLuz = document.getElementById('sub-luz');
+    subLuz.textContent = dados.luminosidade < 300 ? 'ambiente escuro' : 'ambiente claro';
+
+    document.getElementById('valor-led').textContent = dados.led === 1 ? 'ON' : 'OFF';
+    const badgeLed = document.getElementById('badge-led');
+    const cardLed = document.querySelector('.led-card');
+    if (dados.led === 1) {
+      badgeLed.textContent = 'iluminação ativa';
+      badgeLed.className = 'badge on';
+      cardLed.classList.add('led-on');
+    } else {
+      badgeLed.textContent = 'apagado';
+      badgeLed.className = 'badge off';
+      cardLed.classList.remove('led-on');
+    }
+
+    const eco = dados.economia;
+    document.getElementById('eco-tempo-ligado').textContent = formatarSegundos(eco.tempo_led_ligado_segundos);
+    document.getElementById('eco-kwh-real').textContent = eco.energia_real_kwh.toFixed(5);
+    document.getElementById('eco-percentual').textContent = eco.percentual_economia.toFixed(1) + '%';
+    document.getElementById('eco-reais').textContent = 'R$ ' + eco.economia_reais.toFixed(4);
+
+  } catch (e) {
+    console.error('Erro ao buscar status:', e);
+  }
+}
+
+function formatarSegundos(s) {
+  if (s < 60) return s.toFixed(0) + 's';
+  const min = Math.floor(s / 60);
+  const seg = Math.floor(s % 60);
+  return `${min}min ${seg}s`;
+}
+
+async function atualizarHistorico() {
+  try {
+    const res = await fetch('/api/historico');
+    const linhas = await res.json();
+    const wrap = document.getElementById('tabela-wrap');
+
+    if (!linhas.length) {
+      wrap.innerHTML = '<div class="empty-state">Nenhum evento registrado ainda.</div>';
+      return;
+    }
+
+    const linhasInvertidas = linhas.slice().reverse();
+
+    let html = '<table><thead><tr><th>Horário</th><th>Presença</th><th>Luminosidade</th><th>LED</th><th>Evento</th></tr></thead><tbody>';
+    for (const l of linhasInvertidas) {
+      const hora = l.timestamp ? l.timestamp.split('T')[1] : '—';
+      html += `<tr>
+        <td>${hora}</td>
+        <td>${l.presenca === '1' ? 'sim' : 'não'}</td>
+        <td>${l.luminosidade}</td>
+        <td>${l.led === '1' ? 'ligado' : 'apagado'}</td>
+        <td class="evento-${l.evento}">${l.evento.replace('led_', '')}</td>
+      </tr>`;
+    }
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch (e) {
+    console.error('Erro ao buscar histórico:', e);
+  }
+}
+
+atualizarStatus();
+atualizarHistorico();
+setInterval(atualizarStatus, 2000);
+setInterval(atualizarHistorico, 4000);
+</script>
+
+</body>
+</html>
